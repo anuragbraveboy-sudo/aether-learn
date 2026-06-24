@@ -1,0 +1,291 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-main: #FDFBF7; /* Soft Linen Cream */
+  --color-bg-darker: #F5EFE4; /* Warm Paper / Desk Table Accent */
+  --color-bg-panel: #FFFFFF; /* Pure Paper White Cards */
+  --color-bg-glass: rgba(255, 255, 255, 0.7); /* Linen Translucent */
+  
+  --color-domain-ai: #DFACA4; /* Pastel Blush Peach */
+  --color-domain-biology: #8F9E8B; /* Pastel Forest Sage Green */
+  --color-domain-math: #CBA07A; /* Cozy Warm Caramel Amber */
+  --color-domain-physics: #99B2B7; /* Soft Linen Slate Blue */
+  --color-domain-blockchain: #BDB7AB; /* Soft Linen Gray */
+  --color-domain-chemistry: #A9C3B6; /* Light Pastel Sage */
+  --color-domain-cs: #A39BB0; /* Cozy Pastel Lavender */
+
+  --color-accent-primary: #4A3B32; /* Espresso Dark Cocoa for text */
+  --color-accent-secondary: #7A6B5E; /* Warm Cocoa gray */
+  --color-accent-subtle: #EBE5D9; /* Light Linen Sand */
+  --color-accent-gold: #CBA07A; /* Soft Caramel Gold */
+
+  --font-main: "Outfit", "Inter", "-apple-system", sans-serif;
+  --font-serif: "Fraunces", "Georgia", serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --shadow-glass: 0 4px 16px rgba(122, 107, 94, 0.08);
+  --shadow-panel: 0 6px 18px rgba(122, 107, 94, 0.12);
+  --shadow-lamp-glow: 0 0 40px rgba(212, 176, 143, 0.2);
+}
+
+/* ==================== THEME VARIABLES ==================== */
+:root, .theme-desk {
+  --color-bg-main: #FDFBF7;
+  --color-bg-darker: #F5EFE4;
+  --color-bg-panel: #FFFFFF;
+  --color-bg-glass: rgba(255, 255, 255, 0.7);
+  --color-accent-primary: #4A3B32;
+  --color-accent-secondary: #7A6B5E;
+  --color-accent-subtle: #EBE5D9;
+  --color-accent-gold: #CBA07A;
+  --shadow-panel: 0 6px 18px rgba(122, 107, 94, 0.12);
+  --shadow-glass: 0 4px 16px rgba(122, 107, 94, 0.08);
+}
+
+.theme-galaxy {
+  --color-bg-main: #A9A1E0;
+  --color-bg-darker: #9288CC;
+  --color-bg-panel: #F4F2FF;
+  --color-bg-glass: rgba(244, 242, 255, 0.75);
+  --color-accent-primary: #3B316E;
+  --color-accent-secondary: #6458A3;
+  --color-accent-subtle: #D1C9FF;
+  --color-accent-gold: #F5D66F;
+  /* Skeuomorphic claymorphism shadows */
+  --shadow-panel: 6px 6px 18px rgba(59, 49, 110, 0.15), inset 2px 2px 4px rgba(255, 255, 255, 0.8), inset -2px -2px 4px rgba(59, 49, 110, 0.05);
+  --shadow-glass: 4px 4px 12px rgba(59, 49, 110, 0.1);
+}
+
+.theme-cyberpunk {
+  --color-bg-main: #0B0F19; /* Deep Cyber Black */
+  --color-bg-darker: #06090E;
+  --color-bg-panel: #111827; /* Dark Grey Panel */
+  --color-bg-glass: rgba(17, 24, 39, 0.8);
+  --color-accent-primary: #00F0FF; /* Neon Cyan */
+  --color-accent-secondary: #FF00E6; /* Neon Magenta */
+  --color-accent-subtle: #374151; /* Dark Gray Border */
+  --color-accent-gold: #FDE047; /* Neon Yellow */
+  --shadow-panel: 0 4px 20px rgba(0, 240, 255, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  --shadow-glass: 0 4px 12px rgba(255, 0, 230, 0.1);
+}
+
+.theme-nature {
+  --color-bg-main: #93B1A6;
+  --color-bg-darker: #5C8374; 
+  --color-bg-panel: #F8FAF9;
+  --color-bg-glass: rgba(248, 250, 249, 0.85);
+  --color-accent-primary: #183D3D;
+  --color-accent-secondary: #040D12;
+  --color-accent-subtle: #C3D3CE;
+  --color-accent-gold: #E8C170;
+  --shadow-panel: 4px 4px 14px rgba(24, 61, 61, 0.1), inset 1px 1px 2px rgba(255, 255, 255, 0.9);
+  --shadow-glass: 2px 2px 8px rgba(24, 61, 61, 0.08);
+}
+
+#root {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--color-bg-main);
+  color: var(--color-accent-primary);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background 0.3s ease;
+}
+
+#root.theme-desk {
+  background-image: 
+    radial-gradient(rgba(122, 107, 94, 0.06) 1.2px, transparent 1.2px),
+    radial-gradient(circle at 50% 50%, #FFFDF9 0%, #FDFBF7 60%, #F8F2E7 100%);
+  background-size: 28px 28px, 100% 100%;
+}
+
+#root.theme-galaxy {
+  background-image: 
+    radial-gradient(rgba(74, 66, 122, 0.08) 1.2px, transparent 1.2px),
+    radial-gradient(circle at 50% 50%, #ECE9FF 0%, #A9A1E0 70%, #9086CD 100%);
+  background-size: 32px 32px, 100% 100%;
+}
+
+#root.theme-cyberpunk {
+  background-image: 
+    linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, #0B0F19 0%, #05070A 100%);
+  background-size: 40px 40px, 40px 40px, 100% 100%;
+}
+
+#root.theme-nature {
+  background-image: 
+    radial-gradient(rgba(24, 61, 61, 0.08) 1.2px, transparent 1.2px),
+    radial-gradient(circle at 50% 50%, #D4E2D4 0%, #93B1A6 70%, #5C8374 100%);
+  background-size: 28px 28px, 100% 100%;
+}
+
+/* ==================== GLOBAL SCROLLBARS (COZY TYPEWRITER STYLE) ==================== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-accent-subtle);
+  border-radius: 6px;
+  border: 1px solid var(--color-bg-main);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-gold);
+}
+
+/* ==================== COZY PAPER PANELS ==================== */
+.spatial-panel {
+  background: var(--color-bg-panel);
+  border: 1px solid var(--color-accent-subtle);
+  box-shadow: var(--shadow-panel);
+  border-radius: 8px; /* Strict 8px radius for desk theme */
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.theme-galaxy .spatial-panel {
+  border: 2px solid var(--color-accent-subtle);
+  border-radius: 16px; /* Soft skeuomorphic claymorphism rounded corners */
+}
+
+.spatial-panel-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(122, 107, 94, 0.16);
+  border-color: #D6CDBF;
+}
+
+/* ==================== NOTEBOOK GRID LINES (FOR LESSON CARDS) ==================== */
+.notebook-grid {
+  background-image: linear-gradient(#F7F4EB 1px, transparent 1px);
+  background-size: 100% 20px;
+  line-height: 20px;
+}
+
+/* ==================== WASHI TAPE ACCENTS ==================== */
+.washi-tape-peach {
+  background: rgba(223, 172, 164, 0.45);
+  backdrop-filter: blur(1px);
+  border-left: 2px dashed rgba(223, 172, 164, 0.8);
+  border-right: 2px dashed rgba(223, 172, 164, 0.8);
+  transform: rotate(-1.5deg);
+}
+
+.washi-tape-sage {
+  background: rgba(143, 158, 139, 0.4);
+  backdrop-filter: blur(1px);
+  border-left: 2px dashed rgba(143, 158, 139, 0.7);
+  border-right: 2px dashed rgba(143, 158, 139, 0.7);
+  transform: rotate(1deg);
+}
+
+.washi-tape-sand {
+  background: rgba(203, 160, 122, 0.45);
+  backdrop-filter: blur(1px);
+  border-left: 2px dashed rgba(203, 160, 122, 0.7);
+  border-right: 2px dashed rgba(203, 160, 122, 0.7);
+  transform: rotate(-0.5deg);
+}
+
+/* ==================== POLAROID CARD SNAPSHOTS ==================== */
+.polaroid-card {
+  background: #FFFFFF;
+  padding: 8px 8px 20px 8px;
+  border: 1px solid #EBE5D9;
+  box-shadow: 0 4px 10px rgba(122, 107, 94, 0.08);
+  border-radius: 2px;
+  transition: transform 0.2s ease-out;
+}
+.polaroid-card:hover {
+  transform: scale(1.02) rotate(1deg);
+  box-shadow: 0 6px 14px rgba(122, 107, 94, 0.12);
+}
+
+/* ==================== BINDER TAB DIVIDERS ==================== */
+.binder-tab {
+  border-radius: 0 4px 4px 0;
+  border-left: none !important;
+}
+
+/* ==================== ANIMATIONS ==================== */
+.animate-zoom {
+  animation: zoomIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==================== 3D CARD MEMORIZATION SCENE ==================== */
+.card-scene {
+  perspective: 1200px;
+}
+
+.study-card {
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.study-card.flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  backface-visibility: hidden;
+  border-radius: 8px;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+}
+
+/* ==================== CUSTOM UTILS ==================== */
+.glass-border {
+  border: 1px solid #EBE5D9;
+}
+
+.xp-flyer {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  color: #CBA07A; /* Cozy Warm Gold */
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 1.5rem;
+  pointer-events: none;
+  animation: flyUpAndOut 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  z-index: 1000;
+}
+
+@keyframes flyUpAndOut {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  20% { opacity: 1; transform: translate(-50%, -20px) scale(1.1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -80px) scale(0.9); }
+}

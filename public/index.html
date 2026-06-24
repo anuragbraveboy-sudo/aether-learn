@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AetherLearn // Cinematic Spatial AI Learning OS</title>
+  
+  <!-- Google Fonts: Outfit (modern tech UI) and Orbitron (sci-fi HUD holographic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Outfit:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons for spatial UI -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="cosmic-theme">
+
+  <!-- Background Animated Particle Cosmos and Nebulae Canvas -->
+  <canvas id="cosmos-canvas"></canvas>
+
+  <!-- Unified HUD Space OS Grid Container -->
+  <div class="hud-container">
+    
+    <!-- Top Cockpit spatial Header Panel -->
+    <header class="hud-header spatial-panel">
+      <!-- Left Side: Brand Logo -->
+      <div class="logo-area">
+        <i class="fa-solid fa-shuttle-space logo-icon pulsing"></i>
+        <div class="brand">
+          <h1>AETHER<span class="highlight">LEARN</span></h1>
+          <span class="sub-brand">COSMIC LEARNING OS v2.5</span>
+        </div>
+      </div>
+      
+      <!-- Middle: Search Sector -->
+      <div class="search-sector">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="topic-input" placeholder="Search any topic..." value="Orbital Mechanics">
+        <button id="generate-btn" style="display: none;"></button>
+        <div class="search-badge">Ctrl + K</div>
+      </div>
+      
+      <!-- Right Side: Stats Indicators -->
+      <div class="cockpit-stats">
+        <div class="cockpit-stat-box xp-stat" title="XP Points">
+          <i class="fa-solid fa-gem"></i>
+          <span class="stat-val" id="hud-xp-val">0 XP</span>
+          <!-- Keep old ID hidden for compatibility -->
+          <span id="hud-xp" style="display:none;">0</span>
+          <span id="hud-xp-bar" style="display:none; width:0%;"></span>
+        </div>
+        
+        <div class="cockpit-stat-box streak-stat" title="Study Streak">
+          <i class="fa-solid fa-fire text-orange"></i>
+          <span class="stat-val" id="hud-streak-val">0 Day Streak</span>
+          <!-- Keep old ID hidden for compatibility -->
+          <span id="hud-streak" style="display:none;">0</span>
+        </div>
+        
+        <div class="cockpit-stat-box rank-stat" title="Pilot Rank">
+          <span class="rank-badge" id="hud-rank-badge"><i class="fa-solid fa-chevron-up"></i> CADET</span>
+          <!-- Keep old ID hidden for compatibility -->
+          <span id="hud-rank" style="display:none;">CADET</span>
+        </div>
+        
+        <div class="user-profile">
+          <div class="avatar-circle">
+            <i class="fa-solid fa-user-astronaut"></i>
+          </div>
+          <span class="online-indicator"></span>
+        </div>
+        
+        <button class="icon-btn" title="Notifications"><i class="fa-solid fa-bell"></i></button>
+        <button class="icon-btn" title="Cabinet Achievements" id="badge-btn"><i class="fa-solid fa-star"></i></button>
+        <button class="icon-btn" title="Revision Desk Settings" id="revision-btn"><i class="fa-solid fa-sliders"></i></button>
+      </div>
+    </header>
+
+    <!-- Main Navigation & Sidebar Controls (Left) -->
+    <aside class="hud-sidebar spatial-panel" id="sidebar-panel">
+      <div class="sidebar-menu">
+        <a href="#" class="menu-item active" id="menu-explore">
+          <i class="fa-solid fa-compass"></i> Explore
+        </a>
+        <a href="#" class="menu-item" id="menu-roadmap">
+          <i class="fa-solid fa-map-location-dot"></i> Roadmap
+        </a>
+        <a href="#" class="menu-item" id="menu-journey">
+          <i class="fa-solid fa-route"></i> My Journey
+        </a>
+        <a href="#" class="menu-item" id="menu-quizzes">
+          <i class="fa-solid fa-circle-question"></i> Quizzes <span class="notification-dot"></span>
+        </a>
+        <a href="#" class="menu-item" id="menu-flashcards">
+          <i class="fa-solid fa-clone"></i> Flashcards
+        </a>
+        <a href="#" class="menu-item" id="menu-projects">
+          <i class="fa-solid fa-diagram-project"></i> Projects
+        </a>
+        <a href="#" class="menu-item" id="menu-tutor">
+          <i class="fa-solid fa-user-astronaut"></i> AI Tutor
+        </a>
+        <a href="#" class="menu-item" id="menu-achievements">
+          <i class="fa-solid fa-award"></i> Achievements
+        </a>
+        <a href="#" class="menu-item" id="menu-settings">
+          <i class="fa-solid fa-gear"></i> Settings
+        </a>
+      </div>
+
+      <!-- Hidden standard structures to maintain JS compatibility -->
+      <div style="display:none;">
+        <div class="example-topics">
+          <span class="topic-chip active" data-topic="Orbital Mechanics"></span>
+        </div>
+        <div class="learning-modes-grid">
+          <label class="mode-card active" data-mode="Deep Mastery Mode"><input type="radio" name="learning-mode" checked></label>
+          <label class="mode-card" data-mode="Child Mode"><input type="radio" name="learning-mode"></label>
+          <label class="mode-card" data-mode="Exam Mode"><input type="radio" name="learning-mode"></label>
+          <label class="mode-card" data-mode="Interview Mode"><input type="radio" name="learning-mode"></label>
+          <label class="mode-card" data-mode="Feynman Mode"><input type="radio" name="learning-mode"></label>
+          <label class="mode-card" data-mode="Visual Thinker Mode"><input type="radio" name="learning-mode"></label>
+        </div>
+        <div id="module-list"></div>
+      </div>
+
+      <!-- Left Sidebar Progress Ring Widget -->
+      <div class="sidebar-progress-section">
+        <h3 class="progress-title">YOUR PROGRESS</h3>
+        <div class="progress-box">
+          <div class="progress-ring-wrapper">
+            <svg class="progress-ring-svg" width="80" height="80">
+              <circle class="progress-ring-bg" cx="40" cy="40" r="32" stroke-width="6"/>
+              <circle class="progress-ring-bar" id="sidebar-mastery-circle" cx="40" cy="40" r="32" stroke-width="6" stroke-dasharray="201" stroke-dashoffset="44"/>
+            </svg>
+            <div class="progress-ring-text">
+              <span class="percentage" id="sidebar-mastery-percent">78%</span>
+              <span class="label">Mastery</span>
+            </div>
+          </div>
+          <div class="progress-stats-list">
+            <div class="stat-line">
+              <span class="dot green"></span>
+              <span class="label">Completed</span>
+              <span class="val" id="sidebar-stat-completed">42</span>
+            </div>
+            <div class="stat-line">
+              <span class="dot blue"></span>
+              <span class="label">In Progress</span>
+              <span class="val" id="sidebar-stat-progress">18</span>
+            </div>
+            <div class="stat-line">
+              <span class="dot grey"></span>
+              <span class="label">Locked</span>
+              <span class="val" id="sidebar-stat-locked">9</span>
+            </div>
+            <div class="stat-line">
+              <span class="dot red"></span>
+              <span class="label">Weak Areas</span>
+              <span class="val" id="sidebar-stat-weak">6</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Spatial Interactive Viewport (Center) -->
+    <main class="hud-main spatial-panel" id="main-panel">
+      <!-- Breadcrumbs and Action Header -->
+      <div class="canvas-header">
+        <div class="header-navigation">
+          <button class="back-link-btn" id="back-to-topics-btn">
+            <i class="fa-solid fa-arrow-left-long"></i> Back to Topics
+          </button>
+          <div class="module-title-wrap">
+            <h2 id="active-module-title">Kepler's Laws of Planetary Motion</h2>
+            <span class="mastery-pill" id="active-module-mastery">Mastery: 8%</span>
+          </div>
+        </div>
+        
+        <div class="mode-toggles">
+          <button class="mode-toggle-btn active" id="guided-mode-toggle">
+            <i class="fa-solid fa-location-arrow"></i> Guided Mode
+          </button>
+          <button class="mode-toggle-btn" id="visual-mode-toggle">
+            <i class="fa-solid fa-eye"></i> Visual Mode
+          </button>
+          <span class="status-indicator in-progress" id="completion-status" style="display:none;">
+            <span class="dot blinking"></span> STUDY ACTIVE
+          </span>
+        </div>
+      </div>
+
+      <!-- Graph Viewport containing camera layer -->
+      <div class="map-viewport" id="map-viewport">
+        <!-- Interactive Graph Camera wrapper for scroll-zoom & drag-pan -->
+        <div class="graph-camera" id="graph-camera">
+          <!-- SVG Connections Layer -->
+          <svg class="svg-connections" id="svg-canvas">
+            <!-- Lines and dashed orbits are drawn dynamically -->
+          </svg>
+          <!-- HTML Interactive Nodes Container -->
+          <div class="nodes-container" id="graph-container">
+            <div class="centered-welcome" id="welcome-message">
+              <i class="fa-solid fa-circle-nodes welcome-icon blinking"></i>
+              <h2>AetherLearn AI Engine Ready</h2>
+              <p>Type in a topic in the search bar above to generate an adaptive space-academy roadmap and interactive node map.</p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Camera Zoom Controls -->
+        <div class="map-controls">
+          <button class="map-ctrl-btn" id="map-zoom-in" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+          <button class="map-ctrl-btn" id="map-zoom-out" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+          <button class="map-ctrl-btn" id="map-settings" title="Map Parameters"><i class="fa-solid fa-gear"></i></button>
+          <button class="map-ctrl-btn" id="map-3d" title="3D View"><i class="fa-solid fa-cube"></i></button>
+        </div>
+
+        <!-- Dynamic Drag Notice Hint -->
+        <div class="drag-hint-pill">
+          <i class="fa-solid fa-arrows-up-down-left-right"></i> Drag concept universe to pan | Scroll wheel to zoom
+        </div>
+      </div>
+
+      <!-- Mascot Companion Floating Panel -->
+      <div class="mascot-panel" id="mascot-widget">
+        <!-- SVG holographic robot companion -->
+        <div class="mascot-avatar-wrapper">
+          <svg class="companion-svg" viewBox="0 0 100 100">
+            <!-- Base float glow -->
+            <ellipse cx="50" cy="85" rx="20" ry="4" fill="rgba(0, 242, 254, 0.15)" filter="blur(3px)" class="float-glow-anim"/>
+            <!-- Body -->
+            <path d="M 30,55 C 30,45 70,45 70,55 C 70,68 30,68 30,55 Z" fill="#0c0d21" stroke="#8b5cf6" stroke-width="2"/>
+            <rect x="42" y="65" width="16" height="15" rx="3" fill="#070714" stroke="#8b5cf6" stroke-width="1.5"/>
+            <!-- Head -->
+            <rect x="25" y="20" width="50" height="34" rx="15" fill="#0f102a" stroke="#00f2fe" stroke-width="2" class="breathing-anim"/>
+            <!-- Eyes -->
+            <ellipse cx="40" cy="37" rx="6" ry="6" fill="#00f2fe" class="eye-glow eye-left"/>
+            <ellipse cx="60" cy="37" rx="6" ry="6" fill="#00f2fe" class="eye-glow eye-right"/>
+            <!-- Ears / Antenna -->
+            <line x1="50" y1="20" x2="50" y2="10" stroke="#00f2fe" stroke-width="2"/>
+            <circle cx="50" cy="10" r="3.5" fill="#8b5cf6" filter="drop-shadow(0 0 4px #8b5cf6)"/>
+          </svg>
+        </div>
+        <div class="mascot-bubble">
+          <p>Hi Krish! Ready to conquer the cosmos today?</p>
+        </div>
+      </div>
+
+      <!-- Bottom Dashboard Widgets Row -->
+      <div class="bottom-stats-row">
+        <!-- XP & LEVEL -->
+        <div class="stat-card xp-level-card">
+          <div class="card-title">XP & LEVEL</div>
+          <div class="stat-card-body flex-row">
+            <div class="progress-ring-wrapper small">
+              <svg class="progress-ring-svg" width="50" height="50">
+                <circle class="progress-ring-bg" cx="25" cy="25" r="20" stroke-width="4"/>
+                <circle class="progress-ring-bar" id="widget-xp-circle" cx="25" cy="25" r="20" stroke-width="4" stroke-dasharray="125" stroke-dashoffset="40"/>
+              </svg>
+              <div class="progress-ring-text">
+                <span class="level-num" id="widget-level">12</span>
+              </div>
+            </div>
+            <div class="stat-info-text">
+              <h4 id="widget-rank">CADET</h4>
+              <p id="widget-xp-text">840 / 1500 XP</p>
+              <div class="volume-slider-wrapper">
+                <i class="fa-solid fa-volume-high"></i>
+                <input type="range" class="sound-slider" min="0" max="100" value="70">
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- STREAK -->
+        <div class="stat-card streak-card">
+          <div class="card-title"><i class="fa-solid fa-fire text-orange"></i> STREAK</div>
+          <div class="stat-card-body flex-row">
+            <div class="streak-circle">
+              <span class="streak-num" id="widget-streak">7</span>
+              <span class="streak-lbl">Days</span>
+            </div>
+            <div class="streak-chart">
+              <div class="chart-bar" style="height: 40%"><span>M</span></div>
+              <div class="chart-bar" style="height: 60%"><span>T</span></div>
+              <div class="chart-bar active" style="height: 90%"><span>W</span></div>
+              <div class="chart-bar" style="height: 30%"><span>T</span></div>
+              <div class="chart-bar" style="height: 50%"><span>F</span></div>
+              <div class="chart-bar" style="height: 70%"><span>S</span></div>
+              <div class="chart-bar" style="height: 85%"><span>S</span></div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- ACHIEVEMENT -->
+        <div class="stat-card achievement-card">
+          <div class="card-title">ACHIEVEMENT</div>
+          <div class="stat-card-body flex-row">
+            <div class="badge-icon-shield"><i class="fa-solid fa-award"></i></div>
+            <div class="achievement-text">
+              <h4 id="widget-badge-title">Orbit Explorer</h4>
+              <p id="widget-badge-desc">Learned 3 orbital concepts</p>
+              <span class="xp-gain-badge">+100 XP</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- NEXT RECOMMENDATION -->
+        <div class="stat-card recommendation-card">
+          <div class="card-title"><i class="fa-solid fa-star text-gold"></i> NEXT RECOMMENDATION</div>
+          <div class="stat-card-body flex-row">
+            <div class="recommendation-badge"><i class="fa-solid fa-satellite"></i></div>
+            <div class="recommendation-text">
+              <h4>Explore: Equal Areas</h4>
+              <p>In Equal Times</p>
+              <button class="go-there-btn" id="recommendation-go-btn">Go There <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Apple Vision Pro Dock toolbar -->
+      <div class="toolbar-dock glass-panel">
+        <button class="dock-item" title="Notes"><i class="fa-solid fa-note-sticky"></i><span>Notes</span></button>
+        <button class="dock-item" title="Whiteboard"><i class="fa-solid fa-chalkboard"></i><span>Whiteboard</span></button>
+        <button class="dock-item" title="Calculator"><i class="fa-solid fa-calculator"></i><span>Calculator</span></button>
+        <button class="dock-item" title="Mind Map"><i class="fa-solid fa-sitemap"></i><span>Mind Map</span></button>
+        
+        <!-- Central pulsing microphone button -->
+        <button class="dock-item mic-glow-btn" id="dock-microphone" title="Microphone Commands">
+          <div class="mic-wave-container">
+            <div class="mic-wave-bar bar-1"></div>
+            <div class="mic-wave-bar bar-2"></div>
+            <div class="mic-wave-bar bar-3"></div>
+          </div>
+          <i class="fa-solid fa-microphone"></i>
+        </button>
+        
+        <button class="dock-item" title="AI Diagram"><i class="fa-solid fa-circle-nodes"></i><span>AI Diagram</span></button>
+        <button class="dock-item" title="Bookmarks"><i class="fa-solid fa-bookmark"></i><span>Bookmarks</span></button>
+        <button class="dock-item" title="Focus Mode"><i class="fa-solid fa-eye-slash"></i><span>Focus Mode</span></button>
+        <button class="dock-arrow"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+
+      <!-- Hidden compatibility sliders -->
+      <div style="display:none;">
+        <div class="orbits-simulator-hud" id="orbits-simulator">
+          <input type="range" id="orbit-slider-mass" min="5000" max="35000" value="18000">
+          <input type="range" id="orbit-slider-gravity" min="1" max="20" value="10">
+          <input type="range" id="orbit-slider-speed" min="1" max="4" value="2" step="0.5">
+          <button id="orbits-clear"></button>
+          <button id="orbits-add-planet"></button>
+          <button id="orbits-explain"></button>
+          <div id="orbits-ai-feedback"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating HUD Details Drawer Panel (Right Sidebar) -->
+    <section class="hud-drawer spatial-panel open" id="concept-drawer">
+      <button class="drawer-close" id="drawer-close-btn" style="display:none;">&times;</button>
+      
+      <!-- Panel Header -->
+      <div class="drawer-header">
+        <div class="badge-tag">ACTIVE SECTOR</div>
+        <div class="concept-title-row">
+          <h2 id="concept-title">Elliptical Orbits</h2>
+          <div class="drawer-header-actions">
+            <button class="drawer-star-btn"><i class="fa-solid fa-star"></i></button>
+            <button class="drawer-x-btn" id="panel-hide-btn"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+        <div class="mastery-container">
+          <div class="mastery-meta">
+            <span class="mastery-label">MASTERY LEVEL:</span>
+            <span class="mastery-score" id="mastery-percent">8%</span>
+          </div>
+          <div class="mastery-bar-outer">
+            <div class="mastery-bar-inner" id="mastery-bar" style="width: 8%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabbed Menu Headers -->
+      <div class="drawer-tabs">
+        <button class="tab-btn active" data-target="explain-tab">Explain</button>
+        <button class="tab-btn" data-target="analogy-tab">Analogy</button>
+        <button class="tab-btn" data-target="examples-tab">Examples</button>
+        <button class="tab-btn" data-target="keyterms-tab">Key Terms</button>
+        <button class="tab-btn" data-target="projects-tab">Projects</button>
+        <button class="tab-btn" data-target="diagram-tab">Diagram</button>
+      </div>
+
+      <!-- Tab Contents scroll box -->
+      <div class="drawer-content-scroll" id="drawer-scroll-container">
+        
+        <!-- EXPLAIN TAB -->
+        <div class="tab-content active" id="explain-tab">
+          <div class="explanation-text-wrapper">
+            <button id="tts-btn" class="glass-btn icon-only-btn tts-narrator-btn" title="Read text aloud">
+              <i class="fa-solid fa-volume-high"></i>
+            </button>
+            <div class="explanation-text" id="explanation-content">
+              Planets move in elliptical orbits with the Sun at one focus. This means the distance between the planet and the Sun changes constantly as the planet moves.
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALOGY TAB -->
+        <div class="tab-content" id="analogy-tab">
+          <div class="analogy-card" id="analogy-content">
+            Select a concept...
+          </div>
+        </div>
+
+        <!-- EXAMPLES TAB -->
+        <div class="tab-content" id="examples-tab">
+          <ul class="example-list" id="examples-content">
+            <li>Select a concept...</li>
+          </ul>
+        </div>
+
+        <!-- KEY TERMS TAB -->
+        <div class="tab-content" id="keyterms-tab">
+          <div class="glossary-grid" id="glossary-content">
+            <!-- Loaded by JS -->
+          </div>
+        </div>
+
+        <!-- PROJECTS TAB -->
+        <div class="tab-content" id="projects-tab">
+          <div class="projects-tabs-selection">
+            <button class="project-diff-tab active" data-difficulty="Beginner">Beginner</button>
+            <button class="project-diff-tab" data-difficulty="Intermediate">Intermediate</button>
+            <button class="project-diff-tab" data-difficulty="Advanced">Advanced</button>
+          </div>
+          <div class="project-card" id="project-content">
+            <h4 id="project-title-active">Select Difficulty</h4>
+            <p id="project-desc-active">Choose difficulty above to load execution tasks.</p>
+            <ul id="project-steps-active">
+              <!-- Steps populate here -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE DIAGRAMS TAB -->
+        <div class="tab-content" id="diagram-tab">
+          <div class="interactive-diagram-header">
+            <h4 id="diagram-type-title">Kepler's Orbits Simulator</h4>
+            <p id="diagram-type-desc">Visual simulation. Click and drag to interact.</p>
+          </div>
+          <div class="diagram-arena-wrapper">
+            <!-- Canvas where orbits, neural nets, blockchains, trees are painted and manipulated -->
+            <canvas id="diagram-interactive-canvas"></canvas>
+            
+            <!-- Blockchain mining trigger overlay -->
+            <div id="blockchain-ui-overlay" class="diagram-ui-overlay" style="display:none;">
+              <div class="miner-stats-row">
+                <span>Height: <span id="miner-blocks-count">1</span></span>
+                <span>Diff: <span id="miner-diff">Medium</span></span>
+              </div>
+              <button id="blockchain-mine-btn" class="mine-block-btn">
+                <i class="fa-solid fa-screwdriver-wrench"></i> Mine Block
+              </button>
+            </div>
+
+            <!-- BST search query overlay -->
+            <div id="bst-ui-overlay" class="diagram-ui-overlay" style="display:none;">
+              <div class="bst-controls-row">
+                <input type="number" id="bst-search-input" placeholder="Node val (e.g. 45)">
+                <button id="bst-search-btn" class="search-tree-btn">Search Tree</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hidden compatibility elements to prevent client crashes -->
+        <div style="display:none;">
+          <div id="diagram-container"></div>
+          <span id="diagram-caption"></span>
+          <ul id="summary-content"></ul>
+          <div id="takeaway-banner"></div>
+          <div id="feynman-section">
+            <p id="feynman-prompt-text"></p>
+            <textarea id="feynman-input"></textarea>
+            <button id="feynman-mic"></button>
+            <button id="feynman-check"></button>
+            <div id="feynman-feedback"></div>
+          </div>
+          <div class="projects-tabs">
+            <button class="project-tab active" data-difficulty="Beginner"></button>
+            <button class="project-tab" data-difficulty="Intermediate"></button>
+            <button class="project-tab" data-difficulty="Advanced"></button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="drawer-quick-actions">
+        <button id="start-quiz-btn" class="quick-act-btn quiz-btn"><i class="fa-solid fa-circle-question"></i> Quiz Me</button>
+        <button id="study-flashcards-btn" class="quick-act-btn flash-btn"><i class="fa-solid fa-clone"></i> Flashcards</button>
+        <button id="generate-diagram-btn-pnl" class="quick-act-btn diag-btn"><i class="fa-solid fa-eye"></i> Show Visual</button>
+      </div>
+
+      <!-- AI Tutor Docked Chat Container -->
+      <div class="docked-chat-container">
+        <div class="chat-header">
+          <div class="chat-title-wrapper">
+            <i class="fa-solid fa-user-astronaut chatbot-avatar pulsing"></i>
+            <div class="chatbot-info">
+              <h4>AI TUTOR <span class="accent-text">(Aether)</span></h4>
+            </div>
+          </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages-container">
+          <div class="message tutor">
+            <p>Want me to simplify this like you're 10 years old?</p>
+          </div>
+        </div>
+        
+        <div class="chat-chips-row" id="chat-chips-container">
+          <span class="chat-chip-suggest">Simplify</span>
+          <span class="chat-chip-suggest">Give example</span>
+          <span class="chat-chip-suggest">Quiz me</span>
+          <span class="chat-chip-suggest">Challenge me</span>
+        </div>
+        
+        <div class="chat-footer">
+          <div class="input-wrapper">
+            <input type="text" id="chat-input" placeholder="Ask me anything about this topic...">
+            <button id="chat-speech-mic" class="mic-btn" title="Speech input"><i class="fa-solid fa-microphone"></i></button>
+          </div>
+          <!-- Hidden standard triggers -->
+          <button id="chat-send-btn" class="send-btn" style="display:none;"></button>
+          <button class="send-btn-visible" id="chat-send-visible"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+      
+      <div style="display:none;">
+        <button id="chat-toggle-btn"></button>
+        <div id="chat-panel">
+          <button id="chat-panel-close"></button>
+          <span id="chat-notification"></span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Gamified Quiz Arena Modal -->
+  <div class="modal-backdrop" id="quiz-modal">
+    <div class="modal-content glass-panel animate-zoom">
+      <div class="modal-header">
+        <div class="progress-header">
+          <span>CONCEPT QUIZ CHALLENGE</span>
+          <span id="quiz-question-counter">Question 1 of 3</span>
+        </div>
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="quiz-progress-bar" style="width: 0%;"></div>
+        </div>
+      </div>
+      
+      <div class="quiz-body">
+        <h3 id="quiz-question-text">Question text loads here?</h3>
+        <div class="quiz-options-list" id="quiz-options-container">
+          <!-- Loaded by JS -->
+          <button class="option-btn">Option A</button>
+          <button class="option-btn">Option B</button>
+          <button class="option-btn">Option C</button>
+          <button class="option-btn">Option D</button>
+        </div>
+        <div id="quiz-explanation-box" class="quiz-feedback-explanation" style="display: none;">
+          <p id="quiz-explanation-text">Explanation details...</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="quiz-next-btn" class="magnetic-btn glass-btn glow-cyan" style="display: none;">Next Question <i class="fa-solid fa-arrow-right"></i></button>
+        <button id="quiz-close-btn" class="glass-btn">Abort Mission</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Flashcards Memorization Modal -->
+  <div class="modal-backdrop" id="flashcards-modal">
+    <div class="modal-content glass-panel card-modal-size animate-zoom">
+      <div class="modal-header">
+        <h3>DECK MEMORIZATION ROOM</h3>
+        <span id="card-counter">Card 1 of 4</span>
+      </div>
+
+      <div class="flashcards-arena">
+        <div class="card-scene">
+          <div class="study-card" id="study-card-element">
+            <!-- Front Face -->
+            <div class="card-face card-front">
+              <i class="fa-solid fa-graduation-cap card-icon"></i>
+              <div class="card-content" id="card-front-text">Front of Card</div>
+              <span class="click-hint">Click card to reveal answer</span>
+            </div>
+            <!-- Back Face -->
+            <div class="card-face card-back">
+              <i class="fa-solid fa-user-astronaut card-icon"></i>
+              <div class="card-content" id="card-back-text">Back of Card</div>
+              <span class="click-hint">Click to flip back</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer flex-footer">
+        <button id="card-prev-btn" class="glass-btn small-btn"><i class="fa-solid fa-chevron-left"></i> Prev</button>
+        <button id="card-next-btn" class="glass-btn small-btn">Next <i class="fa-solid fa-chevron-right"></i></button>
+        <button id="card-close-btn" class="glass-btn">Abort Deck</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Focused Revision Desk Modal -->
+  <div class="modal-backdrop" id="revision-modal">
+    <div class="modal-content glass-panel animate-zoom">
+      <div class="modal-header">
+        <h3>REVISION DESK: CHALLENGE RETRY</h3>
+        <p>Review notes tailored to your weak areas and take the revision test to clear them.</p>
+      </div>
+
+      <div class="modal-body" id="revision-body-content">
+        <div class="revision-split">
+          <div class="revision-column">
+            <h4><i class="fa-solid fa-circle-exclamation"></i> Identified Weak Areas</h4>
+            <div class="weak-tags" id="revision-weak-tags">
+              <!-- tags -->
+            </div>
+            <h4 class="mt-4"><i class="fa-solid fa-paste"></i> Revision Mnemonic & Tips</h4>
+            <ul class="summary-list" id="revision-tips">
+              <li>No weaknesses recorded yet! Complete quizzes to identify sections to reinforce.</li>
+            </ul>
+          </div>
+          <div class="revision-column border-left">
+            <h4><i class="fa-solid fa-clipboard-question"></i> Target Revision Challenge</h4>
+            <div id="revision-quiz-box" style="display: none;">
+              <p id="revision-question-text" class="bold">Question...</p>
+              <div class="quiz-options-list" id="revision-options-container">
+                <!-- options -->
+              </div>
+              <div id="revision-explanation-box" class="quiz-feedback-explanation" style="display: none;">
+                <p id="revision-explanation-text">Explanation...</p>
+              </div>
+            </div>
+            <div id="revision-quiz-empty" class="text-muted">
+              Select or generate a topic on the main HUD and fail a quiz question to load revision exercises.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="revision-close-btn" class="glass-btn">Close Desk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Space Badges / Cabinet Showcase Modal -->
+  <div class="modal-backdrop" id="badge-modal">
+    <div class="modal-content glass-panel animate-zoom">
+      <div class="modal-header">
+        <h3>ACHIEVEMENT CABINET</h3>
+        <p>Earn XP and complete node quizzes to unlock cosmic badges.</p>
+      </div>
+      
+      <div class="modal-body">
+        <div class="badge-cabinet-grid" id="badge-grid">
+          <!-- Dynamic badges list -->
+          <div class="badge-showcase-item locked" data-badge="kepler">
+            <div class="badge-icon-wrapper"><i class="fa-solid fa-satellite"></i></div>
+            <h4>Kepler Pioneer</h4>
+            <p>Score 100% on the Kepler's Laws Quiz</p>
+          </div>
+          <div class="badge-showcase-item locked" data-badge="speed">
+            <div class="badge-icon-wrapper"><i class="fa-solid fa-meteor"></i></div>
+            <h4>Cosmic Speedster</h4>
+            <p>Score 100% on the Escape Velocity Quiz</p>
+          </div>
+          <div class="badge-showcase-item locked" data-badge="tutor">
+            <div class="badge-icon-wrapper"><i class="fa-solid fa-user-tie"></i></div>
+            <h4>Feynman Scholar</h4>
+            <p>Submit a successful Feynman Mode answer</p>
+          </div>
+          <div class="badge-showcase-item locked" data-badge="streak">
+            <div class="badge-icon-wrapper"><i class="fa-solid fa-fire"></i></div>
+            <h4>Streak Captain</h4>
+            <p>Achieve a study streak of 3 days</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="badge-close-btn" class="glass-btn">Return to Flight</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Loading HUD Overlay -->
+  <div class="loading-overlay" id="loading-overlay" style="display: none;">
+    <div class="loader-content">
+      <i class="fa-solid fa-compass-drafting spinner-hud"></i>
+      <h3 id="loader-title">CALCULATING ROADMAP...</h3>
+      <p id="loader-desc">Consulting Gemini AI and mapping nodes in real-time...</p>
+      <div class="hud-progress-container">
+        <div class="hud-progress-inner" id="loader-progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Onboarding Walkthrough Wizard Overlay -->
+  <div class="modal-backdrop" id="onboarding-modal">
+    <div class="modal-content glass-panel card-modal-size animate-zoom" style="max-width: 380px;">
+      <div class="modal-header" style="text-align: center;">
+        <i class="fa-solid fa-rocket" style="font-size: 32px; color: var(--accent-cyan); text-shadow: var(--glow-cyan); margin-bottom: 8px;"></i>
+        <h3>WELCOME PILOT!</h3>
+        <p>AetherLearn Flight Manual</p>
+      </div>
+      <div class="modal-body" style="text-align: center; font-size: 11px; line-height: 1.5; color: #d1d5db;">
+        <div id="onboarding-step-1" class="onboarding-step">
+          <p class="bold" style="color: #fff; margin-bottom: 6px;">Step 1: Search Your Vector</p>
+          <p>Use the search bar in the top-middle of the cockpit header to type any custom topic and generate a learning roadmap.</p>
+        </div>
+        <div id="onboarding-step-2" class="onboarding-step" style="display: none;">
+          <p class="bold" style="color: #fff; margin-bottom: 6px;">Step 2: Navigate and Drag Nodes</p>
+          <p>Concept nodes are arranged on orbital tracks centered around Kepler's Laws. Click any node to explore explanations in the right panel and drag them to adjust coordinates!</p>
+        </div>
+        <div id="onboarding-step-3" class="onboarding-step" style="display: none;">
+          <p class="bold" style="color: #fff; margin-bottom: 6px;">Step 3: Orbit Labs & AI Chat</p>
+          <p>Observe orbits in real-time in the panel simulator, and chat directly with the AI tutor companion docked below.</p>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between; margin-top: 10px;">
+        <button id="onboarding-skip" class="glass-btn small-btn">Skip</button>
+        <button id="onboarding-next" class="magnetic-btn glass-btn glow-cyan small-btn">Next Step</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Confetti Canvas layer -->
+  <canvas id="confetti-canvas" style="position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:2500;"></canvas>
+
+  <!-- Core JavaScript logic -->
+  <script src="app.js"></script>
+</body>
+</html>
