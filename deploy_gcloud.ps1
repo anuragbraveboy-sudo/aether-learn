@@ -6,11 +6,25 @@ $GEMINI_API_KEY = Read-Host "Enter your Gemini API Key (press Enter to skip and 
 $REGION = "us-central1"
 $SERVICE_NAME = "aether-learn"
 
+# Resolve gcloud command path
+$GCLOUD_CMD = "gcloud"
+$standaloneGcloud = "C:\Users\Krish Kumar\.gemini\antigravity\scratch\gcloud\google-cloud-sdk\bin\gcloud.cmd"
+
+if (-not (Get-Command gcloud -ErrorAction SilentlyContinue)) {
+    if (Test-Path $standaloneGcloud) {
+        $GCLOUD_CMD = $standaloneGcloud
+        Write-Host "Using standalone gcloud CLI from scratch folder." -ForegroundColor Yellow
+    } else {
+        Write-Error "Google Cloud CLI (gcloud) is not installed or not in PATH. Please run the setup script in the parent folder first."
+        exit 1
+    }
+}
+
 Write-Host "`n[1/3] Configuring gcloud project..." -ForegroundColor Cyan
-gcloud config set project $PROJECT_ID
+& $GCLOUD_CMD config set project $PROJECT_ID
 
 Write-Host "`n[2/3] Building container image using Cloud Builds..." -ForegroundColor Cyan
-gcloud builds submit --tag gcr.io/$PROJECT_ID/$SERVICE_NAME
+& $GCLOUD_CMD builds submit --tag gcr.io/$PROJECT_ID/$SERVICE_NAME
 
 Write-Host "`n[3/3] Deploying to Google Cloud Run..." -ForegroundColor Cyan
 
@@ -19,7 +33,7 @@ if ($GEMINI_API_KEY) {
     $ENV_VARS += ",GEMINI_API_KEY=$GEMINI_API_KEY"
 }
 
-gcloud run deploy $SERVICE_NAME `
+& $GCLOUD_CMD run deploy $SERVICE_NAME `
   --image gcr.io/$PROJECT_ID/$SERVICE_NAME `
   --platform managed `
   --region $REGION `
